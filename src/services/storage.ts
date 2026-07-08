@@ -28,6 +28,7 @@ export function saveSearchLog(criteria: SearchCriteria, resultCount: number) {
     requestedDate: criteria.requestedDate,
     requestedTimeSlot: toTimeSlot(criteria.requestedTime),
     transportType: criteria.transportType,
+    weather: criteria.weather,
     indoorOutdoor: criteria.indoorOutdoor,
     maxDistanceKm: criteria.maxDistanceKm,
     resultCount,

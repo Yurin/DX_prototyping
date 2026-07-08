@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { MapPinned } from "lucide-react";
 import KpiCard from "../components/admin/KpiCard";
 import SectionTitle from "../components/common/SectionTitle";
-import { purposeOptions } from "../data/constants";
+import { purposeOptions, weatherOptions } from "../data/constants";
 import { useAdminData } from "../hooks/useAdminData";
 import { safeDivide, zeroResultRate } from "../utils/metrics";
 
@@ -18,6 +18,10 @@ export default function AdminDashboardPage() {
     name: purposeOptions.find((purpose) => purpose.value === row.name)?.label ?? row.name
   }));
   const timeData = countBy(logs, "requestedTimeSlot");
+  const weatherData = countBy(logs, "weather").map((row) => ({
+    ...row,
+    name: weatherOptions.find((weather) => weather.value === row.name)?.label ?? row.name
+  }));
   const weekdayData = countWeekday(logs);
 
   return (
@@ -45,6 +49,7 @@ export default function AdminDashboardPage() {
         <Chart title="利用目的別検索件数" data={purposeData} summary={summary(purposeData)} />
         <Chart title="曜日別検索件数" data={weekdayData} summary={summary(weekdayData)} />
         <Chart title="時間帯別検索件数" data={timeData} summary={summary(timeData)} />
+        <Chart title="天候・状況別検索件数" data={weatherData} summary={summary(weatherData)} />
       </div>
     </div>
   );

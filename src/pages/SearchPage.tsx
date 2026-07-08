@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SectionTitle from "../components/common/SectionTitle";
 import DataNotice from "../components/common/DataNotice";
-import { areaCenters, purposeOptions } from "../data/constants";
+import { areaCenters, purposeOptions, weatherOptions } from "../data/constants";
+import { useMusashinoWeather } from "../hooks/useMusashinoWeather";
 import { criteriaFromParams, criteriaToParams } from "../utils/criteria";
 import type { SearchCriteria } from "../types";
 
@@ -11,6 +12,10 @@ export default function SearchPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [criteria, setCriteria] = useState<SearchCriteria>(criteriaFromParams(params));
+  const { suggestion: weatherSuggestion, loading: weatherLoading, error: weatherError } = useMusashinoWeather(
+    criteria.requestedDate,
+    criteria.requestedTime
+  );
   const childAgeYears = Math.floor(criteria.childAgeMonths / 12);
   const childAgeRemainingMonths = criteria.childAgeMonths % 12;
 
@@ -34,7 +39,7 @@ export default function SearchPage() {
       <DataNotice />
       <div className="grid gap-5 lg:grid-cols-2">
         <label className="block rounded border border-leaf bg-white p-4">
-          <span className="font-bold">地域</span>
+          <span className="font-bold">出発地点</span>
           <select
             className="mt-2 w-full rounded border border-leaf p-3"
             value={criteria.areaName}
@@ -44,6 +49,7 @@ export default function SearchPage() {
               <option key={area.areaName}>{area.areaName}</option>
             ))}
           </select>
+          <span className="mt-2 block text-sm text-ink/70">いまいる場所に近い町名を選んでください。</span>
         </label>
         <fieldset className="rounded border border-leaf bg-white p-4">
           <legend className="px-1 font-bold">子どもの年齢</legend>
@@ -102,6 +108,31 @@ export default function SearchPage() {
           />
         </label>
       </div>
+      <section className="rounded border border-leaf bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-bold">武蔵野市の天気</h2>
+            <p className="mt-1 text-sm text-ink/70">
+              {weatherLoading
+                ? "取得中です。"
+                : weatherSuggestion
+                  ? `${weatherSuggestion.summary} / 出典: ${weatherSuggestion.sourceName}`
+                  : weatherError
+                    ? "天気を取得できませんでした。手動で選択してください。"
+                    : "天気情報はありません。"}
+            </p>
+          </div>
+          {weatherSuggestion ? (
+            <button
+              type="button"
+              onClick={() => update("weather", weatherSuggestion.condition)}
+              className="rounded border border-moss px-4 py-3 font-bold text-moss"
+            >
+              {weatherSuggestion.label}を反映
+            </button>
+          ) : null}
+        </div>
+      </section>
       <Fieldset title="利用目的">
         {purposeOptions.map((purpose) => (
           <Chip
@@ -110,6 +141,17 @@ export default function SearchPage() {
             onClick={() => update("purpose", purpose.value)}
           >
             {purpose.label}
+          </Chip>
+        ))}
+      </Fieldset>
+      <Fieldset title="当日の状況">
+        {weatherOptions.map((weather) => (
+          <Chip
+            key={weather.value}
+            selected={criteria.weather === weather.value}
+            onClick={() => update("weather", weather.value)}
+          >
+            {weather.label}
           </Chip>
         ))}
       </Fieldset>
@@ -146,7 +188,7 @@ export default function SearchPage() {
         ))}
       </Fieldset>
       <label className="block rounded border border-leaf bg-white p-4">
-        <span className="font-bold">選択した地域の中心から: {criteria.maxDistanceKm}km以内</span>
+        <span className="font-bold">出発地点から: {criteria.maxDistanceKm}km以内</span>
         <input
           className="mt-3 w-full"
           type="range"
@@ -156,7 +198,7 @@ export default function SearchPage() {
           value={criteria.maxDistanceKm}
           onChange={(event) => update("maxDistanceKm", Number(event.target.value))}
         />
-        <span className="mt-2 block text-sm text-ink/70">GPSによる現在地は使用しません。</span>
+        <span className="mt-2 block text-sm text-ink/70">GPSによる正確な現在地や住所は使いません。</span>
       </label>
       <Fieldset title="必要な条件">
         <Check label="予約不要のみ" checked={criteria.reservationFreeOnly} onChange={(value) => update("reservationFreeOnly", value)} />

@@ -28,6 +28,7 @@ export default function FacilityDetailPage() {
   }
 
   const favorite = favorites.includes(facility.facilityId);
+  const verifiedLabel = verificationLabel(facility.lastVerifiedAt ?? facility.sourceUpdatedAt);
 
   return (
     <div className="space-y-5">
@@ -46,6 +47,7 @@ export default function FacilityDetailPage() {
           </button>
         </div>
         <p className="mt-3 text-ink/75">{facility.description}</p>
+        <p className="mt-3 rounded bg-skysoft px-3 py-2 text-sm font-semibold text-moss">{verifiedLabel}</p>
       </section>
       <FacilityMap facilities={[facility]} />
       <section>
@@ -91,6 +93,15 @@ export default function FacilityDetailPage() {
       </div>
     </div>
   );
+}
+
+function verificationLabel(dateText?: string) {
+  if (!dateText) return "施設情報は未確認です。公式情報もあわせて確認してください。";
+  const verifiedAt = new Date(`${dateText}T00:00:00`);
+  if (Number.isNaN(verifiedAt.getTime())) return `最終確認: ${dateText}`;
+  const days = Math.floor((Date.now() - verifiedAt.getTime()) / 86400000);
+  if (days > 180) return `最終確認: ${dateText}。情報が古い可能性があります。`;
+  return `最終確認: ${dateText}`;
 }
 
 function Info({ label, value }: { label: string; value: string }) {

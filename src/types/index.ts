@@ -49,6 +49,7 @@ export interface SearchLog {
   requestedDate?: string;
   requestedTimeSlot?: "morning" | "afternoon" | "evening";
   transportType?: "walk" | "stroller" | "bicycle" | "public_transport" | "car";
+  weather?: "clear" | "rain" | "hot" | "cold";
   indoorOutdoor?: "indoor" | "outdoor" | "either";
   maxDistanceKm?: number;
   resultCount: number;
@@ -62,6 +63,7 @@ export interface SearchCriteria {
   requestedDate: string;
   requestedTime: string;
   purpose: string;
+  weather: NonNullable<SearchLog["weather"]>;
   indoorOutdoor: "indoor" | "outdoor" | "either";
   transportType: SearchLog["transportType"];
   maxDistanceKm: number;
@@ -73,6 +75,12 @@ export interface SearchCriteria {
     latitude: number;
     longitude: number;
   };
+}
+
+export interface PolicySimulation {
+  extendedHoursAreas: string[];
+  temporaryOutreachAreas: string[];
+  addPublicFacilityAreas: string[];
 }
 
 export interface FacilitySearchResult {

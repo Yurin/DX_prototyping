@@ -4,8 +4,9 @@ import KpiCard from "../components/admin/KpiCard";
 import SectionTitle from "../components/common/SectionTitle";
 import { useAdminData } from "../hooks/useAdminData";
 import { useFacilities } from "../hooks/useFacilities";
-import { accessShortageScore, facilitySupplyRate, zeroResultRate } from "../utils/metrics";
+import { accessShortageScore, facilitySupplyRate, simulateZeroResultReduction, zeroResultRate } from "../utils/metrics";
 import { purposeOptions } from "../data/constants";
+import type { PolicySimulation } from "../types";
 
 export default function AdminMapPage() {
   const { logs, population } = useAdminData();
@@ -14,6 +15,11 @@ export default function AdminMapPage() {
   const [time, setTime] = useState("all");
   const [purpose, setPurpose] = useState("all");
   const [resultMode, setResultMode] = useState("all");
+  const [simulation, setSimulation] = useState<PolicySimulation>({
+    extendedHoursAreas: [],
+    temporaryOutreachAreas: [],
+    addPublicFacilityAreas: []
+  });
   const filteredLogs = logs.filter((log) => {
     if (age !== "all" && log.childAgeGroup !== age) return false;
     if (time !== "all" && log.requestedTimeSlot !== time) return false;
@@ -45,6 +51,7 @@ export default function AdminMapPage() {
   );
 
   const topGap = [...gapRows].sort((a, b) => b.shortageScore - a.shortageScore)[0];
+  const simulationResult = simulateZeroResultReduction(gapRows, simulation);
 
   return (
     <div className="space-y-5">
@@ -69,6 +76,37 @@ export default function AdminMapPage() {
         <KpiCard label="不足候補が高い地域" value={topGap?.areaName ?? "なし"} />
       </div>
       <FacilityMap facilities={facilities} population={population} logs={filteredLogs} />
+      <section className="rounded border border-leaf bg-white p-4">
+        <h2 className="font-bold">施策シミュレーション</h2>
+        <p className="mt-1 text-sm text-ink/70">
+          検索ゼロが出ている地域に低コスト施策を仮置きし、ゼロ率の改善見込みを確認します。
+        </p>
+        <div className="mt-4 grid gap-3 lg:grid-cols-3">
+          <SimulationGroup
+            title="開館時間延長"
+            areas={gapRows}
+            selected={simulation.extendedHoursAreas}
+            onToggle={(areaName) => setSimulation((current) => toggleSimulationArea(current, "extendedHoursAreas", areaName))}
+          />
+          <SimulationGroup
+            title="出張型ひろば"
+            areas={gapRows}
+            selected={simulation.temporaryOutreachAreas}
+            onToggle={(areaName) => setSimulation((current) => toggleSimulationArea(current, "temporaryOutreachAreas", areaName))}
+          />
+          <SimulationGroup
+            title="公共施設の一時活用"
+            areas={gapRows}
+            selected={simulation.addPublicFacilityAreas}
+            onToggle={(areaName) => setSimulation((current) => toggleSimulationArea(current, "addPublicFacilityAreas", areaName))}
+          />
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <KpiCard label="現在のゼロ率" value={`${Math.round(simulationResult.currentZeroRate * 100)}%`} />
+          <KpiCard label="試算後のゼロ率" value={`${Math.round(simulationResult.estimatedZeroRate * 100)}%`} />
+          <KpiCard label="減少見込みゼロ件数" value={simulationResult.estimatedReducedZeroCount.toFixed(1)} />
+        </div>
+      </section>
       <div className="overflow-x-auto rounded border border-leaf bg-white">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="bg-leaf">
@@ -101,6 +139,43 @@ export default function AdminMapPage() {
       </div>
     </div>
   );
+}
+
+function SimulationGroup({
+  title,
+  areas,
+  selected,
+  onToggle
+}: {
+  title: string;
+  areas: { areaName: string; shortageScore: number; zeroCount: number }[];
+  selected: string[];
+  onToggle: (areaName: string) => void;
+}) {
+  const candidates = [...areas].sort((a, b) => b.shortageScore - a.shortageScore).slice(0, 5);
+  return (
+    <fieldset className="rounded border border-leaf p-3">
+      <legend className="px-1 text-sm font-bold">{title}</legend>
+      <div className="mt-2 space-y-2">
+        {candidates.map((area) => (
+          <label key={area.areaName} className="flex items-center justify-between gap-3 rounded bg-skysoft px-3 py-2 text-sm">
+            <span>
+              <span className="font-bold">{area.areaName}</span>
+              <span className="ml-2 text-ink/60">ゼロ{area.zeroCount}件</span>
+            </span>
+            <input type="checkbox" checked={selected.includes(area.areaName)} onChange={() => onToggle(area.areaName)} />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function toggleSimulationArea<K extends keyof PolicySimulation>(simulation: PolicySimulation, key: K, areaName: string) {
+  const current = new Set(simulation[key]);
+  if (current.has(areaName)) current.delete(areaName);
+  else current.add(areaName);
+  return { ...simulation, [key]: [...current] };
 }
 
 function Filter({

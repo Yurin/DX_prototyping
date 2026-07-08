@@ -20,6 +20,13 @@ export const purposeOptions = [
   { value: "medical", label: "健康・医療" }
 ];
 
+export const weatherOptions = [
+  { value: "clear", label: "通常" },
+  { value: "rain", label: "雨" },
+  { value: "hot", label: "暑い" },
+  { value: "cold", label: "寒い" }
+] as const;
+
 export const categoryLabels: Record<FacilityCategory, string> = {
   childcare_center: "保育・幼児施設",
   indoor_play: "屋内ひろば",

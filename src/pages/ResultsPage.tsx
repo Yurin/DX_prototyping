@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { List, MapPinned, SlidersHorizontal } from "lucide-react";
+import { CalendarDays, List, MapPinned, MessageCircle, SlidersHorizontal } from "lucide-react";
 import FacilityMap from "../components/map/FacilityMap";
 import FacilityCard from "../components/search/FacilityCard";
 import SectionTitle from "../components/common/SectionTitle";
@@ -34,12 +34,21 @@ export default function ResultsPage() {
   }, [criteria, facilities.length, results.length]);
 
   const suggestions = buildRelaxationSuggestions(facilities, criteria);
+  const nextDayParams = new URLSearchParams(params);
+  const nextDay = new Date(`${criteria.requestedDate}T00:00:00`);
+  nextDay.setDate(nextDay.getDate() + 1);
+  nextDayParams.set("requestedDate", nextDay.toISOString().slice(0, 10));
+  const widerParams = new URLSearchParams(params);
+  widerParams.set("maxDistanceKm", String(criteria.maxDistanceKm + 2));
+  const consultationParams = new URLSearchParams(params);
+  consultationParams.set("purpose", "consultation");
+  consultationParams.set("indoorOutdoor", "either");
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionTitle title="検索結果">
-          {criteria.areaName} / {formatAge(criteria.childAgeMonths)} / {criteria.requestedDate} {criteria.requestedTime}
+          出発地点: {criteria.areaName} / {formatAge(criteria.childAgeMonths)} / {criteria.requestedDate} {criteria.requestedTime}
         </SectionTitle>
         <Link to={`/search?${params.toString()}`} className="inline-flex items-center gap-2 rounded border border-moss px-4 py-2 font-bold text-moss">
           <SlidersHorizontal size={18} aria-hidden="true" />
@@ -73,6 +82,20 @@ export default function ResultsPage() {
               </li>
             ))}
           </ul>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link to={`/results?${nextDayParams.toString()}`} className="inline-flex items-center gap-2 rounded bg-moss px-4 py-3 font-bold text-white">
+              <CalendarDays size={18} aria-hidden="true" />
+              翌日の候補を見る
+            </Link>
+            <Link to={`/results?${widerParams.toString()}`} className="inline-flex items-center gap-2 rounded border border-moss px-4 py-3 font-bold text-moss">
+              <MapPinned size={18} aria-hidden="true" />
+              出発地点から広げる
+            </Link>
+            <Link to={`/results?${consultationParams.toString()}`} className="inline-flex items-center gap-2 rounded border border-moss px-4 py-3 font-bold text-moss">
+              <MessageCircle size={18} aria-hidden="true" />
+              相談窓口を見る
+            </Link>
+          </div>
         </section>
       ) : view === "map" ? (
         <FacilityMap results={results} />

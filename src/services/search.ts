@@ -30,6 +30,10 @@ export function scoreFacility(facility: Facility, criteria: SearchCriteria): Fac
     points += 10;
     reasons.push(criteria.indoorOutdoor === "outdoor" ? "屋外" : criteria.indoorOutdoor === "indoor" ? "屋内" : "屋内外");
   }
+  if (matchesWeather(facility, criteria.weather)) {
+    points += criteria.weather === "clear" ? 0 : 8;
+    if (criteria.weather !== "clear") reasons.push("天候に合う");
+  }
   if (facility.purposeTags.includes(criteria.purpose)) {
     points += 15;
     reasons.push("利用目的");
@@ -71,12 +75,21 @@ function passesRequired(result: FacilitySearchResult, criteria: SearchCriteria) 
   return (
     matchesAge(result.facility, criteria.childAgeMonths) &&
     matchesIndoorOutdoor(result.facility, criteria.indoorOutdoor) &&
+    matchesWeather(result.facility, criteria.weather) &&
     (!hasConfirmedOpeningHours || result.openNow) &&
     result.distanceKm <= criteria.maxDistanceKm &&
     (!criteria.reservationFreeOnly || !result.facility.reservationRequired) &&
     (!criteria.nursingRoom || result.facility.nursingRoom) &&
     (!criteria.diaperStation || result.facility.diaperStation)
   );
+}
+
+export function matchesWeather(facility: Facility, weather: SearchCriteria["weather"]) {
+  if (weather === "clear") return true;
+  if (weather === "rain" || weather === "hot" || weather === "cold") {
+    return facility.indoorOutdoor === "indoor" || facility.indoorOutdoor === "both" || facility.indoorOutdoor === "unknown";
+  }
+  return true;
 }
 
 export function matchesAge(facility: Facility, childAgeMonths: number) {
@@ -95,11 +108,13 @@ export function buildRelaxationSuggestions(facilities: Facility[], criteria: Sea
   const either = searchFacilities(facilities, { ...criteria, indoorOutdoor: "either" });
   const later = searchFacilities(facilities, { ...criteria, requestedTime: "10:00" });
   const noEquipment = searchFacilities(facilities, { ...criteria, nursingRoom: false, diaperStation: false });
+  const weatherRelaxed = searchFacilities(facilities, { ...criteria, weather: "clear", indoorOutdoor: "either" });
   return [
     `移動範囲を約2km広げると${wider.length}件見つかります。`,
     `屋内・屋外条件を緩めると${either.length}件見つかります。`,
     `時間条件を午前10時に変えると${later.length}件見つかります。`,
     `設備条件を外すと${noEquipment.length}件見つかります。`,
-    "関連する相談窓口を見ることもできます。"
+    `天候条件を外すと${weatherRelaxed.length}件見つかります。`,
+    "オンライン相談や電話相談など、直接支援につながる窓口も確認できます。"
   ];
 }
