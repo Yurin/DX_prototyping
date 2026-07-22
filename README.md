@@ -48,6 +48,20 @@ npm test
 - `/admin` 行政ダッシュボード
 - `/admin/map` 需給マップ
 
+## 設計図
+
+### 画面遷移図
+
+[PDF版を開く](output/pdf/kosodate-access-screen-flow.pdf)
+
+![こそだてアクセス武蔵野の画面遷移図](output/pdf/kosodate-access-screen-flow.png)
+
+### シーケンス図
+
+[PDF版を開く](output/pdf/kosodate-access-sequence-diagram.pdf)
+
+![こそだてアクセス武蔵野のシーケンス図](output/pdf/kosodate-access-sequence-diagram.png)
+
 ## 市職員が更新するファイル
 
 更新対象は次のExcelファイルだけです。
