@@ -7,6 +7,7 @@
 | ファイル・ディレクトリ | 説明 |
 |---|---|
 | [`kosodate_access_musashino_specification.md`](kosodate_access_musashino_specification.md) | 要件・機能仕様書です。MVPの実装範囲、制約、バックログ、クラス図、状態遷移図を記載しています。 |
+| [`子育てアクセス武蔵野 子育てサービス需給・アクセス可視化事業.pdf`](子育てアクセス武蔵野%20子育てサービス需給・アクセス可視化事業.pdf) | 本事業の概要、課題、提案内容をまとめたプレゼン資料です。 |
 | [`data/manual/master_data.xlsx`](data/manual/master_data.xlsx) | 市職員が施設情報と人口情報を更新する正本のExcelファイルです。通常のデータ更新では、このファイルだけを編集します。 |
 | [`output/pdf/`](output/pdf/) | 画面遷移図とシーケンス図のPDF・PNGを格納しています。 |
 | [`src/`](src/) | React / TypeScriptで実装したWebアプリのソースコードです。 |
