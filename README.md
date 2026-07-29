@@ -2,6 +2,17 @@
 
 東京都武蔵野市を対象にした、子育て支援施設検索と行政向け需要把握のプロトタイプWebアプリです。保護者は子どもの年齢、日時、目的、移動条件から施設を探せます。行政向け画面では、同じブラウザのlocalStorageに保存された検索ログを集計し、検索結果ゼロの地域や時間帯を確認できます。サーバーへのログ収集機能はありません。
 
+## 主要ファイル
+
+| ファイル・ディレクトリ | 説明 |
+|---|---|
+| [`kosodate_access_musashino_specification.md`](kosodate_access_musashino_specification.md) | 要件・機能仕様書です。MVPの実装範囲、制約、バックログ、クラス図、状態遷移図を記載しています。 |
+| [`data/manual/master_data.xlsx`](data/manual/master_data.xlsx) | 市職員が施設情報と人口情報を更新する正本のExcelファイルです。通常のデータ更新では、このファイルだけを編集します。 |
+| [`output/pdf/`](output/pdf/) | 画面遷移図とシーケンス図のPDF・PNGを格納しています。 |
+| [`src/`](src/) | React / TypeScriptで実装したWebアプリのソースコードです。 |
+| [`data/raw/`](data/raw/) | 初期Excelや境界データを再生成するための原本です。通常の更新作業では編集しません。 |
+| [`public/data/processed/`](public/data/processed/) | Excelや原本から生成されるアプリ用データです。自動生成物のため、直接編集しません。 |
+
 ## 使用技術
 
 - React / TypeScript / Vite
